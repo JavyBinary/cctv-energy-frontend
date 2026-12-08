@@ -13,4 +13,5 @@ export const target_tauri =
 // В браузере (npm run dev) запросы идут через прокси Vite, в Tauri build — напрямую по LAN IP
 export const dest_api = target_tauri ? api_proxy_addr : '';
 export const dest_img = target_tauri ? img_proxy_addr : '';
-export const dest_root = target_tauri ? '/' : (import.meta.env?.BASE_URL || '/');
+const rawBase = import.meta.env?.BASE_URL || '/';
+export const dest_root = target_tauri || rawBase === './' ? '/' : rawBase;

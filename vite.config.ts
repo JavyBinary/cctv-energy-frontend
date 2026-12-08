@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(({ command }) => {
   const isTauriBuild = process.env.TAURI_BUILD === 'true';
   const useHttps = command === 'serve' && process.env.VITE_HTTPS === 'true';
-  const basePath = isTauriBuild ? './' : (process.env.VITE_BASE_PATH || '/');
+  const basePath = process.env.VITE_BASE_PATH || '/';
 
   return {
     base: basePath,
