@@ -12,15 +12,15 @@
   "app": {
     "windows": [
       {
-        "title": "Камеры видеонаблюдения",
-        "width": 1000,
-        "height": 800,
+        "title": "СВН — Энергопотребление камер",
+        "width": 440,
+        "height": 860,
         "resizable": true,
         "fullscreen": false
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' http://172.20.10.8:9000 http://172.20.10.8:8000 data: blob:; connect-src 'self' ipc: http://ipc.localhost http://172.20.10.8:8000 http://172.20.10.8:9000 https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net data: blob:; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+      "csp": "default-src 'self'; img-src 'self' http://192.168.1.25:9000 http://192.168.1.25:8000 http://172.20.10.8:9000 http://172.20.10.8:8000 data: blob:; media-src 'self' http://192.168.1.25:9000 http://192.168.1.25:8000 http://172.20.10.8:9000 http://172.20.10.8:8000 data: blob:; connect-src 'self' ipc: http://ipc.localhost http://192.168.1.25:8000 http://192.168.1.25:9000 http://172.20.10.8:8000 http://172.20.10.8:9000 https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net data: blob:; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'"
     },
     "withGlobalTauri": true
   },

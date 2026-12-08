@@ -1,18 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CameraItem } from '../api';
+import { useEffect, useMemo, useRef } from 'react';
 import { cosineSimilarity } from '../modules/math';
+import { CameraModel } from '../modules/types';
 import { SIMILARITY_THRESHOLD, TOP_K } from '../search_config';
+import {
+  cacheTextEmbeddings,
+  clearImageSearch,
+  setImageEmbedding,
+  setModelProgress,
+  setModelReady,
+  setSearchError,
+} from '../slices/clipSearchSlice';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 
-export interface ProcessedCamera extends CameraItem {
+export interface ProcessedCamera extends CameraModel {
   score: number;
 }
 
-export const useCameraSearch = (cameras: CameraItem[]) => {
-  const [embeddings, setEmbeddings] = useState<Record<number, number[]>>({});
-  const [imageEmbedding, setImageEmbedding] = useState<number[] | null>(null);
-  const [ready, setReady] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [error, setError] = useState('');
+export const useCameraSearch = (currentPageCameras: CameraModel[]) => {
+  const dispatch = useAppDispatch();
+  const { ready, progress, textEmbeddings, imageEmbedding, error } = useAppSelector(
+    (state) => state.clipSearch
+  );
 
   const workerRef = useRef<Worker | null>(null);
   const requestedRef = useRef<Set<number>>(new Set());
@@ -23,65 +31,78 @@ export const useCameraSearch = (cameras: CameraItem[]) => {
     });
     workerRef.current = worker;
 
-    worker.onmessage = (e) => {
-      const { type, data } = e.data;
+    worker.onmessage = (event: MessageEvent) => {
+      const { type, data } = event.data;
       switch (type) {
         case 'progress':
-          if (data.status === 'progress' && typeof data.progress === 'number') {
-            setProgress(data.progress);
+          if (data?.status === 'progress' && typeof data.progress === 'number') {
+            dispatch(setModelProgress(data.progress));
+          } else if (data?.status === 'ready') {
+            dispatch(setModelReady(true));
           }
           break;
         case 'ready':
-          setReady(true);
+          dispatch(setModelReady(true));
           break;
         case 'text_embeddings_ready':
-          setEmbeddings((prev) => ({ ...prev, ...data }));
+          // Кэшируем текстовые эмбеддинги description_en в Redux, чтобы не пересчитывать повторно
+          dispatch(cacheTextEmbeddings(data as Record<number, number[]>));
           break;
         case 'image_embedding_ready':
-          setImageEmbedding(data);
+          dispatch(setImageEmbedding(data as number[]));
           break;
         case 'error':
-          setError('Не удалось выполнить поиск по изображению.');
+          dispatch(setSearchError(String(data)));
           break;
       }
     };
 
     worker.postMessage({ type: 'init' });
-    return () => worker.terminate();
-  }, []);
+    return () => {
+      worker.terminate();
+    };
+  }, [dispatch]);
 
+  // Вычисляем эмбеддинги description_en только для отсутствующих в Redux карточек текущей страницы
   useEffect(() => {
-    const fresh = cameras.filter((cam) => cam.description_en && !requestedRef.current.has(cam.id));
+    const fresh = currentPageCameras.filter(
+      (cam) =>
+        Boolean(cam.description_en) &&
+        !textEmbeddings[cam.id] &&
+        !requestedRef.current.has(cam.id)
+    );
     if (fresh.length === 0) return;
+
     fresh.forEach((cam) => requestedRef.current.add(cam.id));
     workerRef.current?.postMessage({
       type: 'texts',
       data: fresh.map((cam) => ({ id: cam.id, description_en: cam.description_en })),
     });
-  }, [cameras]);
+  }, [currentPageCameras, textEmbeddings]);
 
+  // Мультимодальный поиск ограничен карточками текущей страницы пагинации
   const items = useMemo<ProcessedCamera[]>(() => {
     if (!imageEmbedding) {
-      return cameras.map((cam) => ({ ...cam, score: 0 }));
+      return currentPageCameras.map((cam) => ({ ...cam, score: 0 }));
     }
-    return cameras
-      .filter((cam) => Boolean(embeddings[cam.id]))
+    return currentPageCameras
+      .filter((cam) => Boolean(textEmbeddings[cam.id]))
       .map((cam) => ({
         ...cam,
-        score: cosineSimilarity(imageEmbedding, embeddings[cam.id]),
+        score: cosineSimilarity(imageEmbedding, textEmbeddings[cam.id]),
       }))
       .filter((cam) => cam.score >= SIMILARITY_THRESHOLD)
       .sort((a, b) => b.score - a.score)
       .slice(0, TOP_K);
-  }, [cameras, embeddings, imageEmbedding]);
+  }, [currentPageCameras, textEmbeddings, imageEmbedding]);
 
   const searchByImage = (file: File) => {
-    setError('');
+    dispatch(setSearchError(null));
     workerRef.current?.postMessage({ type: 'image', data: file });
   };
 
   const resetSearch = () => {
-    setImageEmbedding(null);
+    dispatch(clearImageSearch());
   };
 
   return {
