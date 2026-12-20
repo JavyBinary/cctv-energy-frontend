@@ -10,10 +10,12 @@ export const resolveMediaUrl = (url?: string | null): string => {
   if (url.startsWith('/')) {
     return target_tauri ? `${dest_api}${url}` : url;
   }
-  if (target_tauri && (url.includes('localhost:9000') || url.includes('127.0.0.1:9000'))) {
+  if (target_tauri) {
     try {
-      const { pathname } = new URL(url);
-      return `${dest_img}${pathname}`;
+      const parsed = new URL(url);
+      if (parsed.port === '8000' || parsed.port === '9000') {
+        return `${dest_img}${parsed.pathname}${parsed.search}`;
+      }
     } catch {
       return url;
     }

@@ -11,11 +11,12 @@
 - **«Плитка»**: 2-колоночный каталог, фильтрация по `power_max`, серверная пагинация (`12` карточек на страницу) и поиск по изображению через `@huggingface/transformers` (`Xenova/siglip-base-patch16-224`, квантизация `q8`, `wasm`, Web Worker).
 - Поиск по изображению ограничен **карточками текущей страницы пагинации**; текстовые эмбеддинги поля `description_en` вычисляются 1 раз и **кэшируются в Redux** (`clipSearchSlice`), а эмбеддинг изображения — при каждом запросе (`cosineSimilarity`, порог `0.045`, `TOP_K = 2`).
 - **«Лента»**: вертикальный видеоплеер/превью, кнопка «Следующий» по порции Redis (`100` ID), бейджи мощности (`Вт`) и разрешения, кнопка «Ещё / Свернуть».
-- Подключение к API (`:8000`) и MinIO (`:9000`) по IP локальной сети (`src/target_config.ts`, `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`) через `tauri-plugin-http` и `tauri-plugin-cors-fetch`.
+- Подключение к API и MinIO в Tauri идёт через единый HTTPS-прокси Vite (`https://192.168.1.25:5173`, маршруты `/api`, `/static`, `/media`) — см. `src/target_config.ts`, `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`; прокси поднимается командой `npm run dev:https`.
 
 ## Сборка и запуск
 ```bash
 npm install
+npm run dev:https     # HTTPS-прокси Vite на https://192.168.1.25:5173
 npm run build         # проверка TypeScript + Vite сборки для Tauri
 npm run tauri dev     # отладочный режим Tauri
 npm run tauri build   # релизная сборка (.app в src-tauri/target/release/bundle)

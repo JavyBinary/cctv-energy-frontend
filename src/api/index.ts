@@ -4,7 +4,7 @@ import { dest_api, target_tauri } from '../target_config';
 
 /**
  * Типизированный API-клиент, сгенерированный из Swagger/OpenAPI.
- * В веб-режиме запросы идут через прокси Vite ('/'), в Tauri build — напрямую по LAN IP.
+ * В веб-режиме запросы идут через прокси Vite ('/'), в Tauri — через единый HTTPS-прокси Vite.
  */
 export const api = new Api({
   baseURL: dest_api || '/',
