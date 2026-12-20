@@ -27,10 +27,10 @@ export const App: React.FC = () => {
       <Routes>
         <Route path="/" element={<AppLayout />}>
           <Route index element={<CameraCatalogPage />} />
-          <Route path="catalog" element={<CameraCatalogPage />} />
-          <Route path="feed" element={<CameraFeedPage />} />
-          <Route path="feed/:id" element={<CameraFeedPage />} />
-          {!target_tauri && <Route path="create" element={<CameraCreatePage />} />}
+          <Route path="cameras" element={<CameraCatalogPage />} />
+          <Route path="cameras/feed" element={<CameraFeedPage />} />
+          <Route path="cameras/feed/:id" element={<CameraFeedPage />} />
+          {!target_tauri && <Route path="cameras/create" element={<CameraCreatePage />} />}
           {!target_tauri && <Route path="login" element={<LoginPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

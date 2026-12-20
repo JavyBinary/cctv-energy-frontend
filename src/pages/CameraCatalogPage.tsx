@@ -94,7 +94,7 @@ export const CameraCatalogPage: React.FC = () => {
   }, [dispatch, urlPower, urlPage, isAuthenticated]);
 
   const handleCardClick = (id: number) => {
-    navigate(`/feed/${id}`);
+    navigate(`/cameras/feed/${id}`);
   };
 
   const handleDeleteCamera = (id: number) => {

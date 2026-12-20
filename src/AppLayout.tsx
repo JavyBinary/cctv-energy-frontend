@@ -5,7 +5,7 @@ import './AppLayout.css';
 
 export const AppLayout: React.FC = () => {
   const location = useLocation();
-  const isFeed = location.pathname.startsWith('/feed');
+  const isFeed = location.pathname.startsWith('/cameras/feed');
 
   return (
     <div className="mobile-viewport-wrapper">

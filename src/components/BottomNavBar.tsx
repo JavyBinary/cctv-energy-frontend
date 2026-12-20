@@ -16,9 +16,9 @@ export const BottomNavBar: React.FC = () => {
 
   const { isAuthenticated, username } = useAppSelector((state) => state.user);
 
-  const isFeedActive = location.pathname.startsWith('/feed');
-  const isCreateActive = location.pathname.startsWith('/create');
-  const isCatalogActive = location.pathname === '/' || location.pathname.startsWith('/catalog');
+  const isFeedActive = location.pathname.startsWith('/cameras/feed');
+  const isCreateActive = location.pathname.startsWith('/cameras/create');
+  const isCatalogActive = location.pathname === '/' || location.pathname === '/cameras';
   const isLoginActive = location.pathname.startsWith('/login');
 
   const handleLogout = async () => {
@@ -40,7 +40,7 @@ export const BottomNavBar: React.FC = () => {
         type="button"
         bsPrefix="nav-tab-item"
         className={isFeedActive ? 'active' : 'inactive'}
-        onClick={() => navigate('/feed')}
+        onClick={() => navigate('/cameras/feed')}
         title="Лента видеокамер"
       >
         <div className="nav-tab-icon">
@@ -68,7 +68,7 @@ export const BottomNavBar: React.FC = () => {
             : 'inactive'
         }
         disabled={target_tauri || !isAuthenticated}
-        onClick={() => navigate('/create')}
+        onClick={() => navigate('/cameras/create')}
         title={
           target_tauri
             ? 'Недоступно в гостевом приложении Tauri'

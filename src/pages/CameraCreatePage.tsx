@@ -108,7 +108,7 @@ export const CameraCreatePage: React.FC = () => {
       })
     );
     if (publishCamera.fulfilled.match(result)) {
-      navigate(`/feed/${result.payload.id}`);
+      navigate(`/cameras/feed/${result.payload.id}`);
     }
   };
 

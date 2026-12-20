@@ -80,7 +80,7 @@ export const CameraFeedPage: React.FC = () => {
       const isLastInBatch = batchIndex >= batch.items.length - 1;
       if (!isLastInBatch) {
         const nextCam = batch.items[batchIndex + 1].camera;
-        navigate(`/feed/${nextCam.id}`);
+        navigate(`/cameras/feed/${nextCam.id}`);
         return;
       }
       try {
@@ -88,9 +88,9 @@ export const CameraFeedPage: React.FC = () => {
           fetchFeedBatch({ refresh: true, authenticated: isAuthenticated })
         ).unwrap();
         if (nextBatch.items.length > 0) {
-          navigate(`/feed/${nextBatch.items[0].camera.id}`);
+          navigate(`/cameras/feed/${nextBatch.items[0].camera.id}`);
         } else {
-          navigate('/feed');
+          navigate('/cameras/feed');
         }
       } catch {
         // Ошибка обработана в slice
@@ -100,7 +100,7 @@ export const CameraFeedPage: React.FC = () => {
 
     const result = await dispatch(fetchFeedCamera({ cameraId: camera.id, next: true }));
     if (fetchFeedCamera.fulfilled.match(result) && result.payload.id !== camera.id) {
-      navigate(`/feed/${result.payload.id}`);
+      navigate(`/cameras/feed/${result.payload.id}`);
     }
   };
 
